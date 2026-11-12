@@ -43,65 +43,90 @@ export function App() {
 
   // Clean URL Routing & Deep Linking (/articles/slug, /domaines/id, /orientateur...)
   useEffect(() => {
-    const pathname = window.location.pathname;
-    const params = new URLSearchParams(window.location.search);
-    const legacyArticle = params.get('article');
-    const legacyDomaine = params.get('domaine');
-    const legacySection = params.get('section');
+    const handleRouteSync = () => {
+      const pathname = window.location.pathname;
+      const params = new URLSearchParams(window.location.search);
+      const legacyArticle = params.get('article');
+      const legacyDomaine = params.get('domaine');
+      const legacySection = params.get('section');
 
-    const domainSlugMap: Record<string, string> = {
-      'energie': 'energie',
-      'bati-ancien': 'bati_ancien',
-      'amo': 'amo',
-      'entreprises': 'entreprises',
-      'formation': 'formation'
+      const domainSlugMap: Record<string, string> = {
+        'energie': 'energie',
+        'bati-ancien': 'bati_ancien',
+        'amo': 'amo',
+        'entreprises': 'entreprises',
+        'formation': 'formation'
+      };
+
+      if (pathname.startsWith('/villes/')) {
+        const slug = pathname.replace('/villes/', '').replace(/\/$/, '');
+        if (CITY_SEO_DATA[slug]) {
+          setSelectedCitySlug(slug);
+          setSelectedArticle(null);
+          setActiveTab(`ville_${slug}`);
+        }
+      } else if (pathname.startsWith('/articles/')) {
+        const slug = pathname.replace('/articles/', '').replace(/\/$/, '');
+        const art = BLOG_ARTICLES.find(a => a.slug === slug);
+        if (art) {
+          setSelectedArticle(art);
+          setSelectedCitySlug(null);
+          setActiveTab('blog');
+        }
+      } else if (pathname.startsWith('/domaines/')) {
+        const slug = pathname.replace('/domaines/', '').replace(/\/$/, '');
+        const domId = domainSlugMap[slug] || slug;
+        setSelectedArticle(null);
+        setSelectedCitySlug(null);
+        setActiveTab(`domaine_${domId}`);
+      } else if (pathname === '/orientateur') {
+        setSelectedArticle(null);
+        setSelectedCitySlug(null);
+        setActiveTab('orientateur');
+      } else if (pathname === '/secteur-13') {
+        setSelectedArticle(null);
+        setSelectedCitySlug(null);
+        setActiveTab('secteur13');
+      } else if (pathname === '/blog') {
+        setSelectedArticle(null);
+        setSelectedCitySlug(null);
+        setActiveTab('blog');
+      } else if (pathname === '/' || pathname === '') {
+        setSelectedArticle(null);
+        setSelectedCitySlug(null);
+        setActiveTab('accueil');
+      } else if (legacyArticle) {
+        const art = BLOG_ARTICLES.find(a => a.slug === legacyArticle);
+        if (art) {
+          setSelectedArticle(art);
+          setSelectedCitySlug(null);
+          setActiveTab('blog');
+          window.history.replaceState(null, '', `/articles/${art.slug}`);
+        }
+      } else if (legacyDomaine) {
+        setSelectedArticle(null);
+        setSelectedCitySlug(null);
+        setActiveTab(`domaine_${legacyDomaine}`);
+        const slug = domainSlugMap[legacyDomaine] || legacyDomaine;
+        window.history.replaceState(null, '', `/domaines/${slug}`);
+      } else if (legacySection) {
+        const pathMap: Record<string, string> = {
+          'orientateur': '/orientateur',
+          'secteur13': '/secteur-13',
+          'blog': '/blog'
+        };
+        setSelectedArticle(null);
+        setSelectedCitySlug(null);
+        setActiveTab(legacySection);
+        if (pathMap[legacySection]) {
+          window.history.replaceState(null, '', pathMap[legacySection]);
+        }
+      }
     };
 
-    if (pathname.startsWith('/villes/')) {
-      const slug = pathname.replace('/villes/', '').replace(/\/$/, '');
-      if (CITY_SEO_DATA[slug]) {
-        setSelectedCitySlug(slug);
-        setActiveTab(`ville_${slug}`);
-      }
-    } else if (pathname.startsWith('/articles/')) {
-      const slug = pathname.replace('/articles/', '').replace(/\/$/, '');
-      const art = BLOG_ARTICLES.find(a => a.slug === slug);
-      if (art) {
-        setSelectedArticle(art);
-        setActiveTab('blog');
-      }
-    } else if (pathname.startsWith('/domaines/')) {
-      const slug = pathname.replace('/domaines/', '').replace(/\/$/, '');
-      const domId = domainSlugMap[slug] || slug;
-      setActiveTab(`domaine_${domId}`);
-    } else if (pathname === '/orientateur') {
-      setActiveTab('orientateur');
-    } else if (pathname === '/secteur-13') {
-      setActiveTab('secteur13');
-    } else if (pathname === '/blog') {
-      setActiveTab('blog');
-    } else if (legacyArticle) {
-      const art = BLOG_ARTICLES.find(a => a.slug === legacyArticle);
-      if (art) {
-        setSelectedArticle(art);
-        setActiveTab('blog');
-        window.history.replaceState(null, '', `/articles/${art.slug}`);
-      }
-    } else if (legacyDomaine) {
-      setActiveTab(`domaine_${legacyDomaine}`);
-      const slug = domainSlugMap[legacyDomaine] || legacyDomaine;
-      window.history.replaceState(null, '', `/domaines/${slug}`);
-    } else if (legacySection) {
-      const pathMap: Record<string, string> = {
-        'orientateur': '/orientateur',
-        'secteur13': '/secteur-13',
-        'blog': '/blog'
-      };
-      setActiveTab(legacySection);
-      if (pathMap[legacySection]) {
-        window.history.replaceState(null, '', pathMap[legacySection]);
-      }
-    }
+    handleRouteSync();
+    window.addEventListener('popstate', handleRouteSync);
+    return () => window.removeEventListener('popstate', handleRouteSync);
   }, []);
 
   // Synchronize SEO Meta Tags & Clean URL Path with Active State
@@ -524,11 +549,11 @@ export function App() {
               article={selectedArticle}
               onBackToBlog={() => {
                 setSelectedArticle(null);
-                window.history.pushState(null, '', window.location.pathname);
+                window.history.pushState(null, '', '/blog');
               }}
               onSelectArticle={(art) => {
                 setSelectedArticle(art);
-                window.history.pushState(null, '', `?article=${art.slug}`);
+                window.history.pushState(null, '', `/articles/${art.slug}`);
               }}
               onOpenContact={handleOpenContactWithDomainAndCity}
             />
@@ -536,7 +561,7 @@ export function App() {
             <BlogSection
               onSelectArticle={(art) => {
                 setSelectedArticle(art);
-                window.history.pushState(null, '', `?article=${art.slug}`);
+                window.history.pushState(null, '', `/articles/${art.slug}`);
               }}
               onOpenContact={handleOpenContactWithDomainAndCity}
             />
