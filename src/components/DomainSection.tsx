@@ -23,12 +23,12 @@ export const DomainSection: React.FC<DomainSectionProps> = ({
 
   const getDomainImage = (id: string) => {
     switch (id) {
-      case 'energie': return '/images/audit_energetique.png';
-      case 'bati_ancien': return '/images/bati_ancien.png';
-      case 'amo': return '/images/amo_supervision.png';
-      case 'entreprises': return '/images/amo_supervision.png';
-      case 'formation': return '/images/audit_energetique.png';
-      default: return '/images/audit_energetique.png';
+      case 'energie': return '/images/audit_energetique.webp';
+      case 'bati_ancien': return '/images/bati_ancien.webp';
+      case 'amo': return '/images/amo_supervision.webp';
+      case 'entreprises': return '/images/amo_supervision.webp';
+      case 'formation': return '/images/audit_energetique.webp';
+      default: return '/images/audit_energetique.webp';
     }
   };
 

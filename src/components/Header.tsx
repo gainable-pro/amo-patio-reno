@@ -22,6 +22,19 @@ export const Header: React.FC<HeaderProps> = ({
 }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [domainsDropdownOpen, setDomainsDropdownOpen] = useState(false);
+  const [citiesDropdownOpen, setCitiesDropdownOpen] = useState(false);
+
+  const citiesList = [
+    { slug: 'salon-de-provence', label: 'Salon-de-Provence (13300)' },
+    { slug: 'aix-en-provence', label: 'Aix-en-Provence (13100)' },
+    { slug: 'marseille', label: 'Marseille (13001–13016)' },
+    { slug: 'miramas', label: 'Miramas (13140)' },
+    { slug: 'istres', label: 'Istres (13800)' },
+    { slug: 'arles', label: 'Arles (13200)' },
+    { slug: 'martigues', label: 'Martigues (13500)' },
+    { slug: 'aubagne', label: 'Aubagne (13400)' },
+    { slug: 'vitrolles', label: 'Vitrolles (13127)' },
+  ];
 
   const domainsList = [
     { id: 'domaine_energie', title: 'Conseil & Rénovation Énergétique (RGE)' },
@@ -35,6 +48,7 @@ export const Header: React.FC<HeaderProps> = ({
     setActiveTab(id);
     setMobileMenuOpen(false);
     setDomainsDropdownOpen(false);
+    setCitiesDropdownOpen(false);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -182,20 +196,64 @@ export const Header: React.FC<HeaderProps> = ({
             Qui êtes-vous ? (Vos Besoins)
           </button>
 
-          <button
-            onClick={() => handleNavClick('secteur13')}
-            className={`px-3.5 py-2 rounded-md transition-colors ${
-              activeTab === 'secteur13'
+          {/* Villes 13 Dropdown */}
+          <div className="relative">
+            <button
+              onClick={() => {
+                setCitiesDropdownOpen(!citiesDropdownOpen);
+                setDomainsDropdownOpen(false);
+              }}
+              className={`flex items-center gap-1.5 px-3 py-2 rounded-md transition-colors ${
+                activeTab === 'secteur13' || activeTab.startsWith('ville_')
+                  ? 'bg-[#361B00] text-white font-bold'
+                  : 'hover:bg-stone-100 hover:text-[#361B00]'
+              }`}
+            >
+              <span>Villes (13)</span>
+              <ChevronDown className="w-3.5 h-3.5 opacity-70" />
+            </button>
+
+            {citiesDropdownOpen && (
+              <div
+                className="absolute top-full left-0 mt-1 w-64 bg-white rounded-lg shadow-2xl border border-stone-200 py-2 z-50 text-xs animate-in fade-in duration-150"
+                onMouseLeave={() => setCitiesDropdownOpen(false)}
+              >
+                <a
+                  href="/secteur-13"
+                  onClick={(e) => { e.preventDefault(); handleNavClick('secteur13'); }}
+                  className="block w-full text-left px-4 py-2.5 font-bold text-[#4d843d] hover:bg-[#361B00] hover:text-white border-b border-stone-200 transition-colors"
+                >
+                  Tout le Secteur Bouches-du-Rhône (13)
+                </a>
+                {citiesList.map((c) => (
+                  <a
+                    key={c.slug}
+                    href={`/villes/${c.slug}`}
+                    onClick={(e) => { e.preventDefault(); handleNavClick(`ville_${c.slug}`); }}
+                    className="block w-full text-left px-4 py-2 hover:bg-[#361B00] hover:text-white font-medium border-b border-stone-100 last:border-0 transition-colors"
+                  >
+                    {c.label}
+                  </a>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <a
+            href="/blog"
+            onClick={(e) => { e.preventDefault(); handleNavClick('blog'); }}
+            className={`px-3 py-2 rounded-md transition-colors ${
+              activeTab === 'blog'
                 ? 'bg-[#361B00] text-white font-bold'
                 : 'hover:bg-stone-100 hover:text-[#361B00]'
             }`}
           >
-            Secteur Bouches-du-Rhône
-          </button>
+            Guides RGE
+          </a>
 
           <button
             onClick={() => handleNavClick('contact_section')}
-            className="px-3.5 py-2 rounded-md hover:bg-stone-100 hover:text-[#361B00]"
+            className="px-3 py-2 rounded-md hover:bg-stone-100 hover:text-[#361B00]"
           >
             Contact
           </button>
@@ -266,6 +324,14 @@ export const Header: React.FC<HeaderProps> = ({
           >
             Interventions Bouches-du-Rhône (13)
           </button>
+
+          <a
+            href="/blog"
+            onClick={(e) => { e.preventDefault(); handleNavClick('blog'); }}
+            className="block w-full text-left py-2.5 px-3 rounded text-sm font-semibold hover:bg-stone-100"
+          >
+            Guides Techniques & Blog RGE
+          </a>
 
           <div className="pt-3 border-t border-stone-100 flex flex-col gap-2">
             <button

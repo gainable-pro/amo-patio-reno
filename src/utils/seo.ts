@@ -10,6 +10,29 @@ const domainSlugMap: Record<string, string> = {
   'formation': 'formation'
 };
 
+const domainTitleMap: Record<string, string> = {
+  'energie': 'Audit Énergétique RGE & Conseil (13) | Patio Réno',
+  'bati_ancien': 'Rénovation Bâti Ancien Provençal (13) | Patio Réno',
+  'amo': 'Mission AMO Rénovation Énergétique (13) | Patio Réno',
+  'entreprises': 'Appui BTP, Dossiers RGE & MOA (13) | Patio Réno',
+  'formation': 'Formations Rénovation Énergétique (13) | Patio Réno'
+};
+
+function fitTitle(raw: string, max = 60): string {
+  if (raw.length <= max) return raw;
+  const suffix = ' | Patio Réno';
+  const base = raw.replace(/\s*\|\s*AMO Patio Réno.*$/i, '').replace(/\s*\|\s*Patio Réno.*$/i, '').trim();
+  if (base.length + suffix.length <= max) return base + suffix;
+  if (base.length <= max) return base;
+  return base.slice(0, max - 1).replace(/\s+\S*$/, '').trim() + '…';
+}
+
+function fitMeta(raw: string, max = 158): string {
+  const clean = raw.replace(/\s+/g, ' ').trim();
+  if (clean.length <= max) return clean;
+  return clean.slice(0, max - 1).replace(/\s+\S*$/, '').trim() + '…';
+}
+
 export function updatePageSeo(params: {
   article?: BlogArticle | null;
   domain?: DomainIntervention | null;
@@ -17,40 +40,40 @@ export function updatePageSeo(params: {
   section?: string | null;
 }) {
   const baseUrl = 'https://www.amopatioreno.fr';
-  let title = 'AMO Rénovation Énergétique & Audit RGE (13) | Patio Réno — Marion BEAUPUY';
-  let description = "AMO Patio Réno — Cabinet d'Assistance à Maîtrise d'Ouvrage (AMO), audit énergétique RGE qualifié OPQIBI 1911 et accompagnement rénovation globale par Marion BEAUPUY dans les Bouches-du-Rhône (13). Marseille, Aix-en-Provence, Salon-de-Provence, Arles, Aubagne.";
+  let title = 'AMO Rénovation Énergétique & Audit RGE (13) | Patio Réno';
+  let description = "Cabinet AMO indépendant & Audit Énergétique RGE OPQIBI 1911 par Marion BEAUPUY dans le 13 : Salon-de-Provence, Aix, Marseille, Miramas, Istres, Arles.";
   let canonicalUrl = `${baseUrl}/`;
   let ogImage = `${baseUrl}/og-image.jpg`;
 
   if (params.city) {
     const c = params.city;
-    title = c.title;
-    description = c.metaDescription;
+    title = fitTitle(c.title);
+    description = fitMeta(c.metaDescription);
     canonicalUrl = `${baseUrl}/villes/${c.slug}`;
   } else if (params.article) {
     const art = params.article;
-    title = `${art.title} | AMO Patio Réno (13)`;
-    description = art.excerpt;
+    title = fitTitle(`${art.title} | Patio Réno`);
+    description = fitMeta(art.excerpt);
     canonicalUrl = `${baseUrl}/articles/${art.slug}`;
   } else if (params.domain) {
     const dom = params.domain;
     const domSlug = domainSlugMap[dom.id] || dom.id;
-    title = `${dom.title} — AMO Rénovation (13) | Patio Réno`;
-    description = `${dom.tagline} — ${dom.description.substring(0, 160)}`;
+    title = domainTitleMap[dom.id] || fitTitle(`${dom.shortTitle || dom.title} (13) | Patio Réno`);
+    description = fitMeta(`${dom.tagline} — ${dom.description}`);
     canonicalUrl = `${baseUrl}/domaines/${domSlug}`;
   } else if (params.section) {
     const sec = params.section;
     if (sec === 'orientateur') {
-      title = 'Orientateur & Diagnostic Projet AMO Rénovation (13) | Patio Réno';
-      description = 'Simulez vos besoins en Assistance à Maîtrise d\'Ouvrage (AMO), Audit Énergétique RGE et subventions MaPrimeRénov\' dans les Bouches-du-Rhône.';
+      title = 'Diagnostic & Orientateur AMO Rénovation (13) | Patio Réno';
+      description = 'Identifiez votre parcours AMO, Audit Énergétique RGE OPQIBI 1911 et subventions MaPrimeRénov\' dans les Bouches-du-Rhône avec Marion BEAUPUY.';
       canonicalUrl = `${baseUrl}/orientateur`;
     } else if (sec === 'secteur13') {
-      title = 'AMO & Audit Énergétique Bouches-du-Rhône (13) | Marseille, Aix, Salon, Arles';
-      description = 'Cabinet AMO Patio Réno par Marion BEAUPUY : conseil en rénovation énergétique et suivi de chantier à Marseille, Aix-en-Provence, Salon-de-Provence, Arles, Aubagne.';
+      title = 'AMO & Audit Énergétique Bouches-du-Rhône (13) | Patio Réno';
+      description = 'Interventions AMO Patio Réno dans le 13 : Salon-de-Provence, Aix-en-Provence, Marseille, Miramas, Istres, Arles, Martigues, Aubagne et Vitrolles.';
       canonicalUrl = `${baseUrl}/secteur-13`;
     } else if (sec === 'blog') {
-      title = 'Blog Technique AMO & Guides Rénovation Énergétique RGE (13) | Patio Réno';
-      description = 'Retrouvez nos 40 guides techniques sur l\'audit 3CL, le bâti ancien provençal, la réglementation MaPrimeRénov\' 2026 et l\'accompagnement de chantier dans le 13.';
+      title = 'Guides Techniques AMO & Rénovation RGE (13) | Patio Réno';
+      description = 'Découvrez nos 40 guides techniques sur l\'audit 3CL, le bâti ancien provençal, MaPrimeRénov\' et le suivi de chantier dans les Bouches-du-Rhône.';
       canonicalUrl = `${baseUrl}/blog`;
     }
   }

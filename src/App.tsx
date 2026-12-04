@@ -139,8 +139,10 @@ export function App() {
       'formation': 'formation'
     };
 
-    if (activeTab.startsWith('ville_') || selectedCitySlug) {
-      const slug = selectedCitySlug || activeTab.replace('ville_', '');
+    if (activeTab.startsWith('ville_')) {
+      const slug = activeTab.replace('ville_', '');
+      if (selectedCitySlug !== slug) setSelectedCitySlug(slug);
+      if (selectedArticle) setSelectedArticle(null);
       const city = CITY_SEO_DATA[slug];
       if (city) {
         updatePageSeo({ city });
@@ -149,7 +151,7 @@ export function App() {
           window.history.pushState(null, '', targetPath);
         }
       }
-    } else if (selectedArticle) {
+    } else if (activeTab === 'blog' && selectedArticle) {
       updatePageSeo({ article: selectedArticle });
       const targetPath = `/articles/${selectedArticle.slug}`;
       if (window.location.pathname !== targetPath) {
@@ -238,12 +240,12 @@ export function App() {
 
   const getDomainImage = (id: string) => {
     switch (id) {
-      case 'energie': return '/images/audit_energetique.png';
-      case 'bati_ancien': return '/images/bati_ancien.png';
-      case 'amo': return '/images/amo_supervision.png';
-      case 'entreprises': return '/images/amo_supervision.png';
-      case 'formation': return '/images/audit_energetique.png';
-      default: return '/images/audit_energetique.png';
+      case 'energie': return '/images/audit_energetique.webp';
+      case 'bati_ancien': return '/images/bati_ancien.webp';
+      case 'amo': return '/images/amo_supervision.webp';
+      case 'entreprises': return '/images/amo_supervision.webp';
+      case 'formation': return '/images/audit_energetique.webp';
+      default: return '/images/audit_energetique.webp';
     }
   };
 
@@ -320,8 +322,11 @@ export function App() {
                   <div className="lg:col-span-5 space-y-4">
                     <div className="relative rounded-xl overflow-hidden border border-stone-200 shadow-md">
                       <img 
-                        src="/images/amo_supervision.png" 
-                        alt="Bureau AMO Patio Réno Marion Beaupuy" 
+                        src="/images/amo_supervision.webp" 
+                        alt="Bureau AMO Patio Réno Marion Beaupuy — Salon-de-Provence (13)" 
+                        width={640}
+                        height={320}
+                        fetchPriority="high"
                         className="w-full h-80 object-cover"
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent p-6 flex flex-col justify-end text-white">
@@ -524,8 +529,11 @@ export function App() {
 
                 <div className="lg:col-span-4">
                   <img 
-                    src="/images/amo_supervision.png" 
+                    src="/images/amo_supervision.webp" 
                     alt="Marion Beaupuy AMO Patio Réno" 
+                    loading="lazy"
+                    width={480}
+                    height={288}
                     className="w-full h-72 object-cover rounded-lg border border-stone-200 shadow"
                   />
                 </div>
@@ -638,7 +646,7 @@ export function App() {
         {/* TAB VILLES SEO LOCALES */}
         {activeTab.startsWith('ville_') && (
           <CityLandingPage
-            citySlug={selectedCitySlug || activeTab.replace('ville_', '')}
+            citySlug={activeTab.replace('ville_', '')}
             onOpenContact={handleOpenContactWithCity}
             onNavigateToCity={(slug) => {
               setSelectedCitySlug(slug);

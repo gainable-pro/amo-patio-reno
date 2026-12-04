@@ -118,7 +118,7 @@ export const DocumentViewerModal: React.FC<DocumentViewerModalProps> = ({
             <div className="flex flex-col items-center text-center max-w-2xl w-full">
               <div className="bg-white p-4 rounded-2xl shadow-md border border-gray-200 w-full mb-4">
                 <img
-                  src="/charte.png"
+                  src="/charte.webp"
                   alt="Charte graphique et carte de visite AMO Patio Réno"
                   className="w-full h-auto object-contain rounded-lg max-h-[420px]"
                 />

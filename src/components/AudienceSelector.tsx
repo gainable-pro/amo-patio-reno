@@ -42,16 +42,16 @@ export const AudienceSelector: React.FC<AudienceSelectorProps> = ({
 
   const getProfileImage = (id: string) => {
     switch (id) {
-      case 'particuliers': return '/images/profile_particuliers.png';
-      case 'collectivites': return '/images/profile_collectivites.png';
-      case 'coproprietes': return '/images/profile_coproprietes.png';
-      case 'bailleurs': return '/images/profile_coproprietes.png';
-      case 'promoteurs': return '/images/amo_supervision.png';
-      case 'btp': return '/images/amo_supervision.png';
-      case 'architectes': return '/images/amo_supervision.png';
-      case 'diagnostiqueurs': return '/images/audit_energetique.png';
-      case 'formations': return '/images/audit_energetique.png';
-      default: return '/images/profile_particuliers.png';
+      case 'particuliers': return '/images/profile_particuliers.webp';
+      case 'collectivites': return '/images/profile_collectivites.webp';
+      case 'coproprietes': return '/images/profile_coproprietes.webp';
+      case 'bailleurs': return '/images/profile_coproprietes.webp';
+      case 'promoteurs': return '/images/amo_supervision.webp';
+      case 'btp': return '/images/amo_supervision.webp';
+      case 'architectes': return '/images/amo_supervision.webp';
+      case 'diagnostiqueurs': return '/images/audit_energetique.webp';
+      case 'formations': return '/images/audit_energetique.webp';
+      default: return '/images/profile_particuliers.webp';
     }
   };
 
